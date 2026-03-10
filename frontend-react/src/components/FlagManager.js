@@ -19,19 +19,21 @@ export default function FlagManager() {
     loadFlags();
   }, []);
 
-  const toggle = (name) => {
-    flagService.toggleFlag(name)
-      .then(() => {
-        setSuccess(`Flag ${name} toggled`);
-        setTimeout(() => setSuccess(''), 3000);
-        loadFlags();
-      })
-      .catch(e => {
-        const msg = e.response?.data?.error || `Could not toggle ${name}`;
-        setError(msg);
-        loadFlags();
-      });
-  };
+const toggle = (name) => {
+  console.log("Toggling flag:", name);
+
+  flagService.toggleFlag(name)
+    .then(() => {
+      setSuccess(`Flag ${name} toggled`);
+      setTimeout(() => setSuccess(''), 3000);
+      loadFlags();
+    })
+    .catch(e => {
+      const msg = e.response?.data?.error || `Could not toggle ${name}`;
+      setError(msg);
+      loadFlags();
+    });
+};  
 
   const create = () => {
     if (!newFlag.trim()) {

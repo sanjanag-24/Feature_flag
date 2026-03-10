@@ -5,15 +5,20 @@ import flagService from './services/flag';
 function ExampleFeature({ flagName }) {
   const [enabled, setEnabled] = useState(false);
 
-  const load = () => {
-    flagService.getFlag(flagName)
-      .then(res => setEnabled(res.data.enabled))
-      .catch(() => setEnabled(false));
-  };
-
   useEffect(() => {
+    const load = () => {
+      console.log("Checking flag status...");
+
+      flagService.getFlag(flagName)
+        .then(res => {
+          console.log(res.data);
+          setEnabled(res.data.enabled);
+        })
+        .catch(() => setEnabled(false));
+    };
+
     load();
-    const iv = setInterval(load, 5000);
+    const iv = setInterval(load, 1000);
     return () => clearInterval(iv);
   }, [flagName]);
 

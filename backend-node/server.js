@@ -97,21 +97,6 @@ app.get('/flags/:name', async (req, res) => {
   }
 });
 
-// delete a flag
-app.delete('/flags/:name', async (req, res) => {
-  const { name } = req.params;
-  try {
-    const result = await pool.query('DELETE FROM feature_flags WHERE name = $1', [name]);
-    if (result.rowCount === 0) {
-      return res.status(404).json({ error: 'flag not found' });
-    }
-    res.json({ message: 'flag deleted' });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: 'database error' });
-  }
-});
-
 const port = process.env.PORT || 8081;
 initDb().then(() => {
   app.listen(port, () => console.log(`server running on port ${port}`));

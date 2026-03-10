@@ -13,31 +13,9 @@ Feature flags (also known as feature toggles) allow you to:
 ## Tech Stack
 
 - **Backend**: Node.js with Express
-- **Frontend**: React
+- **Frontend**: Reactnode 
 - **Database**: PostgreSQL
 - **API**: RESTful API
-
-## Project Structure
-
-```
-feature-flags/
-├── backend-node/                # Node.js/Express backend
-│   ├── server.js               # Express server with all endpoints
-│   ├── package.json            # NPM dependencies
-│   └── .env.example            # Environment variables template
-├── frontend-react/             # React frontend application
-│   ├── src/
-│   │   ├── App.js
-│   │   ├── components/
-│   │   │   └── FlagManager.js  # Flag management component
-│   │   ├── services/
-│   │   │   └── flag.js         # API service for flag calls
-│   │   └── index.js
-│   ├── package.json            # NPM dependencies
-│   └── public/
-├── docker-compose.yml          # Docker setup for PostgreSQL
-└── README.md
-```
 
 ## Prerequisites
 
@@ -45,9 +23,55 @@ feature-flags/
 - Docker & Docker Desktop
 - PostgreSQL (via Docker) or local PostgreSQL 12+
 
-## Installation & Setup
+## Architecture Overview
 
-### 1. Start PostgreSQL Database
+User → React UI → Express API → PostgreSQL Database
+
+## Assumptions
+
+1. **Local Development Environment**: The setup assumes running on a local machine with Docker support
+2. **PostgreSQL Database**: Assumes PostgreSQL is available via Docker Compose
+3. **Node.js Version Compatibility**: Projects assume Node.js 18+ and npm 10+
+4. **CORS for Development**: Backend CORS is enabled for all origins
+5. **Single User/No Authentication**: Current implementation does not include user authentication or authorization
+6. **Real-time UI Updates**: Frontend fetches data on demand rather than using WebSockets for real-time updates
+7. **Synchronous Operations**: All API calls are synchronous with no queuing or async job processing
+8. **In-Memory Flag State**: Flag state persists only in the database; no in-memory caching in backend
+9. **Simple Naming Convention**: Flag names are unique and case-sensitive identifiers
+
+**Component Details:**
+- **Frontend**: React SPA that provides a user interface for creating and toggling flags
+- **Backend API**: Express.js server handling all business logic and database operations
+- **Database**: PostgreSQL for persistent storage of flag configurations
+
+
+Follow these three steps in separate terminal windows:
+
+**Step 1: Start the Database**
+```powershell
+docker-compose up
+```
+Wait for PostgreSQL to be ready (you'll see "database system is ready to accept connections").
+
+**Step 2: Start the Backend Server** (new terminal)
+```powershell
+cd backend-node
+npm install
+npm start
+```
+Backend will be available at `http://localhost:8081`
+
+**Step 3: Start the Frontend** (new terminal)
+```powershell
+cd frontend-react
+npm install
+npm start
+```
+Frontend will open automatically at `http://localhost:3000`
+
+### Detailed Setup Instructions
+
+#### 1. Start PostgreSQL Database
 
 PostgreSQL runs in Docker. Make sure Docker Desktop is running first, then:
 
@@ -57,7 +81,7 @@ docker-compose up
 
 The database will start on `localhost:5432`. This creates the `flag` database automatically.
 
-### 2. Backend Setup
+#### 2. Backend Setup
 
 Navigate to the backend directory and run:
 
@@ -81,7 +105,7 @@ DATABASE_URL=postgres://postgres:mysecretpassword@localhost:5432/flag
 PORT=8081
 ```
 
-### 3. Frontend Setup
+#### 3. Frontend Setup
 
 Navigate to the frontend directory and run:
 
@@ -96,153 +120,5 @@ npm start
 ```
 
 The frontend will open at `http://localhost:3000`
-
-## API Endpoints
-
-### Create a Flag
-```
-POST http://localhost:8081/flags
-Content-Type: application/json
-
-{
-  "name": "new_dashboard"
-}
-
-Response: 201 Created
-{
-  "message": "flag created",
-  "data": {
-    "id": 1,
-    "name": "new_dashboard"
-  }
-}
-```
-
-### List All Flags
-```
-GET http://localhost:8081/flags
-
-Response: 200 OK
-[
-  {
-    "id": 1,
-    "name": "new_dashboard",
-    "enabled": false
-  },
-  {
-    "id": 2,
-    "name": "beta_features",
-    "enabled": true
-  }
-]
-```
-
-### Get Flag Status
-```
-GET http://localhost:8081/flags/:name
-
-Response: 200 OK
-{
-  "name": "new_dashboard",
-  "enabled": false
-}
-```
-
-### Toggle Flag
-```
-PUT http://localhost:8081/flags/:name/toggle
-
-Response: 200 OK
-{
-  "message": "toggled",
-  "enabled": true
-}
-```
-
-## Features
-
-✅ **Create Feature Flags** - Easily create new flags with unique names
-✅ **Enable/Disable Flags** - Toggle flags on/off with a single click
-✅ **View Flag Status** - Check the status of individual flags via API or UI
-✅ **Responsive UI** - Modern, clean React interface
-✅ **Error Handling** - Comprehensive error messages and validation
-✅ **REST API** - Easy integration with your applications
-✅ **CORS Support** - Works seamlessly with different domains
-
-## Usage
-
-1. **Access the Web UI**: Open `http://localhost:3000` in your browser
-2. **Create a Flag**: Enter a flag name and click "Create"
-3. **Toggle a Flag**: Click the toggle switch on any flag to enable/disable it
-4. **Monitor Changes**: Flags update in real-time with success/error messages
-5. **Test via API**: Use Postman or curl to test endpoints
-
-## Testing with Postman
-
-### Create a Flag
-- Method: `POST`
-- URL: `http://localhost:8081/flags`
-- Body (raw JSON):
-```json
-{
-  "name": "my_feature"
-}
-```
-
-### Toggle a Flag
-- Method: `PUT`
-- URL: `http://localhost:8081/flags/my_feature/toggle`
-
-### Get All Flags
-- Method: `GET`
-- URL: `http://localhost:8081/flags`
-
-### Get Single Flag
-- Method: `GET`
-- URL: `http://localhost:8081/flags/my_feature`
-
-## Common Issues
-
-### PostgreSQL Connection Error
-- Ensure Docker Desktop is running
-- Run `docker-compose up` first before starting backend
-- Check DATABASE_URL in `.env` matches docker-compose configuration
-
-### Port Already in Use
-- Database (5432): `Get-Process | Where-Object {$_.ProcessName -like "*postgres*"} | Stop-Process -Force`
-- Backend (8081): Kill process using that port
-- Frontend (3000): React will usually assign another port automatically
-
-### CORS Errors
-- Backend has CORS enabled for development (all origins)
-- Frontend calls `http://localhost:8081` by default
-
-## Development
-
-### Backend Changes
-Edit `backend-node/server.js` and restart the server:
-```powershell
-npm start
-```
-
-### Frontend Changes
-Edit files in `frontend-react/src/` and hot-reload automatically refreshes the browser.
-
-## Stopping Services
-
-Press `Ctrl+C` in each terminal to stop:
-- Docker: Stops PostgreSQL
-- Backend: Stops Express server
-- Frontend: Stops React dev server
-
-## Future Enhancements
-
-- User authentication and authorization
-- Flag targeting by user segments
-- Flag scheduling
-- Audit logs
-- Multiple environments (dev, staging, prod)
-- Statistics and analytics
-- Integration with Unleash for advanced features
 
 
